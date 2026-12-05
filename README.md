@@ -2,6 +2,8 @@
 
 Notion-style tables on a spreadsheet grid, backed by SQLite.
 
+![Gridbase showing the generated “Engineering tasks (sample)” table: 1,000 rows with status, priority, tags, estimates, due dates and links](docs/screenshot.png)
+
 **Stack:** Tauri v2 (Rust) · rusqlite · React + TypeScript + Vite · TanStack Table + Virtual · Tailwind CSS v4 + shadcn/ui · Zustand
 
 ## Develop
