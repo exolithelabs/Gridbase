@@ -1,0 +1,135 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-grid-line: var(--grid-line);
+  --color-grid-header: var(--grid-header);
+  --color-cell-selected: var(--cell-selected);
+  --color-row-hover: var(--row-hover);
+  --color-surface: var(--surface);
+  --color-surface-low: var(--surface-low);
+  --color-nav-active: var(--nav-active);
+  --color-nav-active-foreground: var(--nav-active-foreground);
+  --color-link: var(--link);
+}
+
+:root {
+  --radius: 0.5rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.205 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.205 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.205 0 0);
+  --primary: #2563eb;
+  --primary-foreground: #ffffff;
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.96 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: #e0e3e9;
+  --input: #d5d8e1;
+  --ring: oklch(0.62 0.17 255);
+  --sidebar: #f2f4f6;
+  --sidebar-foreground: #434655;
+  --sidebar-accent: #e6e8ec;
+  --sidebar-accent-foreground: #191c1e;
+  --sidebar-border: #dadde5;
+  --grid-line: #e4e6eb;
+  --grid-header: #f7f9fb;
+  --surface: #f7f9fb;
+  --surface-low: #f2f4f6;
+  --nav-active: #e3e8fd;
+  --nav-active-foreground: #004ac6;
+  --link: #004ac6;
+  --cell-selected: oklch(0.62 0.17 255);
+  --row-hover: oklch(0.985 0.003 255);
+}
+
+.dark {
+  --background: oklch(0.19 0 0);
+  --foreground: oklch(0.93 0 0);
+  --card: oklch(0.22 0 0);
+  --card-foreground: oklch(0.93 0 0);
+  --popover: oklch(0.24 0 0);
+  --popover-foreground: oklch(0.93 0 0);
+  --primary: #3b6fe8;
+  --primary-foreground: #ffffff;
+  --secondary: oklch(0.27 0 0);
+  --secondary-foreground: oklch(0.93 0 0);
+  --muted: oklch(0.27 0 0);
+  --muted-foreground: oklch(0.68 0 0);
+  --accent: oklch(0.28 0 0);
+  --accent-foreground: oklch(0.93 0 0);
+  --destructive: oklch(0.65 0.2 25);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 14%);
+  --ring: oklch(0.65 0.16 255);
+  --sidebar: oklch(0.215 0 0);
+  --sidebar-foreground: oklch(0.8 0 0);
+  --sidebar-accent: oklch(0.27 0 0);
+  --sidebar-accent-foreground: oklch(0.95 0 0);
+  --sidebar-border: oklch(1 0 0 / 8%);
+  --grid-line: oklch(1 0 0 / 8%);
+  --grid-header: oklch(0.205 0 0);
+  --cell-selected: oklch(0.65 0.16 255);
+  --row-hover: oklch(1 0 0 / 3%);
+  --surface: oklch(0.205 0 0);
+  --surface-low: oklch(0.215 0 0);
+  --nav-active: oklch(0.55 0.2 262 / 22%);
+  --nav-active-foreground: #b4c5ff;
+  --link: #b4c5ff;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html,
+  body,
+  #root {
+    @apply h-full;
+  }
+  body {
+    @apply bg-background text-foreground antialiased overflow-hidden select-none;
+    font-family:
+      ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Inter", sans-serif;
+    font-size: 14px;
+  }
+  input,
+  textarea {
+    @apply select-text;
+  }
+}

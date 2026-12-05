@@ -1,0 +1,47 @@
+# Gridbase
+
+Notion-style tables on a spreadsheet grid, backed by SQLite.
+
+**Stack:** Tauri v2 (Rust) · rusqlite · React + TypeScript + Vite · TanStack Table + Virtual · Tailwind CSS v4 + shadcn/ui · Zustand
+
+## Develop
+
+```sh
+pnpm install
+pnpm tauri dev          # run the desktop app with hot reload
+pnpm tauri build        # release bundle
+cd src-tauri && cargo test   # backend tests
+```
+
+The database lives in the app data dir (`~/.local/share/dev.gridbase.desktop/gridbase.sqlite` on Linux).
+Set `GRIDBASE_DB=/path/to/file.sqlite` to use a different file.
+
+## How it works
+
+- **Storage** (`src-tauri/src/db.rs`): table/column metadata lives in `gb_tables` / `gb_columns`.
+  Each user table is a real SQLite table `data_<id>` with one untyped column `c_<id>` per property,
+  so sort, filter and search run as SQL (`query.rs`). Rows have a fractional `position` for manual order.
+- **Types** (`convert.rs`): text, description, number, checkbox, select, multi-select, date, URL, attachment. Changing a
+  property's type converts existing values; pasted text is coerced per type (unknown options are created).
+- **Frontend** (`src/store/useGrid.ts`): rows are fetched in 100-row pages as the virtualizer
+  scrolls, so 100k-row tables stay smooth. Edits are optimistic.
+- **Side panel** (`src/components/SidePanel.tsx`): description and attachment cells open in a panel on
+  the right, which follows the selected cell. Other types are edited in the grid.
+- **Grid** (`src/components/grid/`): TanStack Table owns column sizing and sort state; TanStack
+  Virtual renders only visible rows. Keyboard input goes through a hidden textarea so native
+  copy/paste works in WebKitGTK.
+
+## Keyboard
+
+| Keys | Action |
+|---|---|
+| Arrows / Tab / Enter | Move · Enter edits the cell (toggles checkboxes, opens descriptions and attachments in the side panel) |
+| Shift + arrows / click | Extend selection |
+| Ctrl + arrows, Home/End | Jump to edge |
+| Type any character | Start editing with that character |
+| Delete / Backspace | Clear selected cells |
+| Ctrl+C / Ctrl+X / Ctrl+V | Copy / cut / paste as TSV (spreadsheet compatible) |
+| Ctrl+A | Select all |
+| Ctrl+F | Search |
+| Alt + ↑ / ↓ (in the side panel) | Previous / next row |
+| Esc | Cancel edit / close the side panel / collapse selection |
