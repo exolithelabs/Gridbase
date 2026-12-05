@@ -1,3 +1,4 @@
+import { UpdateButton } from "@/components/UpdateButton";
 import { useEffect, useRef, useState } from "react";
 import { Ellipsis, Grid3x3, Keyboard, Moon, Pencil, Plus, Sheet, Sun, Trash } from "lucide-react";
 import {
@@ -132,6 +133,7 @@ export function Sidebar() {
         </nav>
       </ScrollArea>
       <div className="mx-3 space-y-0.5 border-t border-sidebar-border py-2">
+        <UpdateButton />
         <Dialog>
           <DialogTrigger asChild>
             <button type="button" className="flex h-8 w-full items-center gap-2 rounded-md px-2 text-[13px] text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-2 focus-visible:outline-ring">

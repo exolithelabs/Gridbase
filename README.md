@@ -47,3 +47,32 @@ Set `GRIDBASE_DB=/path/to/file.sqlite` to use a different file.
 | Ctrl+F | Search |
 | Alt + ↑ / ↓ (in the side panel) | Previous / next row |
 | Esc | Cancel edit / close the side panel / collapse selection |
+
+## Downloads and updates
+
+Release builds provide a Linux x86-64 AppImage, a Windows x86-64 NSIS installer,
+and macOS DMGs for Apple Silicon and Intel. In Gridbase, choose **Check for
+updates** in the sidebar; installing an available signed update restarts the app.
+The Linux updater applies to the AppImage distribution. Updates use the latest
+published GitHub Release; draft releases are not offered to users.
+
+Updater signatures authenticate updates but are not operating-system code
+signatures. Windows SmartScreen may warn about unsigned installers. macOS builds
+are ad-hoc signed and not Apple-notarized, so Gatekeeper may block them.
+
+To release, keep the app versions in `package.json`, `src-tauri/Cargo.toml`, and
+`src-tauri/tauri.conf.json` synchronized, then run the Build and release workflow
+or push a matching `v<version>` tag. The workflow creates a draft release; inspect
+all platform artifacts and `latest.json` before publishing it. The updater signing
+private key and password are stored as GitHub Actions secrets; keep an offline
+backup of the key, as changing it prevents existing installations from updating.
+
+## License and third-party software
+
+Gridbase is licensed under the [Apache License 2.0](LICENSE). Third-party
+components have their own licenses; see [Third-party notices](THIRD_PARTY_NOTICES.md)
+and [collected license texts](THIRD_PARTY_LICENSES.txt). The inventory includes
+build-time and platform-specific packages; not every package ships on every OS.
+Some upstream packages provide only an SPDX license identifier in their published
+source package: consult the linked upstream source for its complete license and
+notices. Review the inventory and applicable notices for each release.

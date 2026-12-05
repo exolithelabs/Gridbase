@@ -43,6 +43,20 @@
     ],
     "android": {
       "debugApplicationIdSuffix": ".debug"
+    },
+    "createUpdaterArtifacts": true,
+    "licenseFile": "../LICENSE",
+    "resources": [
+      "../THIRD_PARTY_NOTICES.md",
+      "../THIRD_PARTY_LICENSES.txt"
+    ]
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEE2RjBDNTdCOTI5NjE2OTAKUldTUUZwYVNlOFh3cGhnR0F4WTNBQnZLZWhoMHpGQm4ydkxzWVU2SVNHbDZLOUdpdWJzbWd2UUYK",
+      "endpoints": [
+        "https://github.com/exolithelabs/Gridbase/releases/latest/download/latest.json"
+      ]
     }
   }
 }
