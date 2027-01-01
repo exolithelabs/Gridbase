@@ -16,6 +16,10 @@ cd src-tauri && cargo test   # backend tests
 ```
 
 The database lives in the app data dir (`~/.local/share/dev.gridbase.desktop/gridbase.sqlite` on Linux).
+Images are stored next to it, in one folder per table: `attachments/t<table id>/`.
+Each description is also a Markdown file of its own, in its table's folder:
+`descriptions/t<table id>/r<row id>_c<column id>.md`. A file edited outside Gridbase is
+read back in when the app next starts.
 Set `GRIDBASE_DB=/path/to/file.sqlite` to use a different file.
 
 ## How it works
@@ -23,11 +27,14 @@ Set `GRIDBASE_DB=/path/to/file.sqlite` to use a different file.
 - **Storage** (`src-tauri/src/db.rs`): table/column metadata lives in `gb_tables` / `gb_columns`.
   Each user table is a real SQLite table `data_<id>` with one untyped column `c_<id>` per property,
   so sort, filter and search run as SQL (`query.rs`). Rows have a fractional `position` for manual order.
-- **Types** (`convert.rs`): text, description, number, checkbox, select, multi-select, date, URL, attachment. Changing a
+- **Types** (`convert.rs`): text, description, number, checkbox, select, multi-select, date, URL, image. Changing a
   property's type converts existing values; pasted text is coerced per type (unknown options are created).
 - **Frontend** (`src/store/useGrid.ts`): rows are fetched in 100-row pages as the virtualizer
   scrolls, so 100k-row tables stay smooth. Edits are optimistic.
-- **Side panel** (`src/components/SidePanel.tsx`): description and attachment cells open in a panel on
+- **Descriptions** (`descriptions.rs`, `src/components/DescriptionPanel.tsx`): Markdown, edited in a
+  WYSIWYG editor (TipTap) with a formatting toolbar at the top: text and headings 1–3, bold, italic,
+  strikethrough, bullet and numbered lists, quotes, undo and redo. The grid shows them without the symbols.
+- **Side panel** (`src/components/SidePanel.tsx`): description and image cells open in a panel on
   the right, which follows the selected cell. Other types are edited in the grid.
 - **Grid** (`src/components/grid/`): TanStack Table owns column sizing and sort state; TanStack
   Virtual renders only visible rows. Keyboard input goes through a hidden textarea so native
@@ -37,7 +44,7 @@ Set `GRIDBASE_DB=/path/to/file.sqlite` to use a different file.
 
 | Keys | Action |
 |---|---|
-| Arrows / Tab / Enter | Move · Enter edits the cell (toggles checkboxes, opens descriptions and attachments in the side panel) |
+| Arrows / Tab / Enter | Move · Enter edits the cell (toggles checkboxes, opens descriptions and images in the side panel) |
 | Shift + arrows / click | Extend selection |
 | Ctrl + arrows, Home/End | Jump to edge |
 | Type any character | Start editing with that character |

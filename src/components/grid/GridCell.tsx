@@ -1,4 +1,5 @@
 import { memo } from "react";
+import { plainText } from "@/lib/markdown";
 import { Check, ExternalLink, PanelRightOpen } from "lucide-react";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
@@ -123,7 +124,8 @@ function CellDisplay({ column, value }: { column: Column; value: CellValue }) {
     case "description":
       return (
         <>
-          <span className="truncate">{typeof value === "string" ? value : ""}</span>
+          {/* One line, without the Markdown symbols. */}
+          <span className="truncate">{typeof value === "string" ? plainText(value).replace(/\s+/g, " ").trim() : ""}</span>
           <OpenPanelButton />
         </>
       );

@@ -107,17 +107,18 @@ export function useAssetUrl(relPath: string | null | undefined, { cache = false 
   return state;
 }
 
-export type PreviewKind = "image" | "video" | "audio" | "pdf";
+/** Extensions offered by the file picker; the backend accepts the same image types. */
+export const IMAGE_EXTENSIONS = ["png", "jpg", "jpeg", "gif", "webp", "avif", "bmp", "svg", "ico"];
 
 // Image formats the webview can decode itself.
 const VIEWABLE_IMAGE = /^image\/(png|jpe?g|pjpeg|gif|webp|avif|bmp|svg\+xml|x-icon|vnd\.microsoft\.icon)$/;
 
-export function previewKind(a: Attachment): PreviewKind | null {
-  if (VIEWABLE_IMAGE.test(a.mime)) return "image";
-  if (a.mime === "application/pdf") return "pdf";
-  if (a.mime.startsWith("video/")) return "video";
-  if (a.mime.startsWith("audio/")) return "audio";
-  return null;
+/**
+ * Whether the side panel can show the file. Cells only take images now, but
+ * older cells may still hold other files; those are opened externally.
+ */
+export function isViewableImage(a: Attachment) {
+  return VIEWABLE_IMAGE.test(a.mime);
 }
 
 /** File to show as a grid thumbnail: the generated thumbnail, or an SVG itself. */

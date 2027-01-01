@@ -593,9 +593,23 @@ pub fn update_cells(conn: &mut Connection, table_id: i64, updates: &[CellUpdate]
             .iter()
             .find(|c| c.id == u.column_id)
             .ok_or_else(|| Error::msg(format!("column {} not found", u.column_id)))?;
+        // Image cells may only hold files from their own table's folder.
+        let value = match (&col.kind, &u.value) {
+            (ColumnKind::File, serde_json::Value::Array(items)) => serde_json::Value::Array(
+                items
+                    .iter()
+                    .filter(|x| {
+                        serde_json::from_value::<Attachment>((*x).clone())
+                            .is_ok_and(|a| crate::attachments::belongs_to(table_id, &a))
+                    })
+                    .cloned()
+                    .collect(),
+            ),
+            _ => u.value.clone(),
+        };
         tx.execute(
             &format!("UPDATE {t} SET {} = ?, updated_at = ? WHERE id = ?", col_name(col.id)),
-            params![convert::write_cell(col.kind, &u.value), now, u.row_id],
+            params![convert::write_cell(col.kind, &value), now, u.row_id],
         )?;
     }
     tx.commit()?;

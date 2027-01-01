@@ -2,6 +2,7 @@ mod attachments;
 mod commands;
 mod convert;
 mod db;
+mod descriptions;
 mod error;
 mod models;
 mod query;
@@ -36,7 +37,7 @@ pub fn run() {
                 }
             };
             log::info!("opening database at {}", path.display());
-            let conn = db::open(&path)?;
+            let mut conn = db::open(&path)?;
             let root = path
                 .parent()
                 .map(|p| p.to_path_buf())
@@ -48,10 +49,29 @@ pub fn run() {
             let dir = root.join(attachments::DIR);
             std::fs::create_dir_all(&dir)?;
             app.asset_protocol_scope().allow_directory(&dir, true)?;
-            match attachments::collect_garbage(&conn, &root, Duration::from_secs(600)) {
-                Ok(0) => {}
-                Ok(n) => log::info!("removed {n} unreferenced attachment folder(s)"),
-                Err(e) => log::warn!("attachment cleanup failed: {e}"),
+            // Each table keeps its images in its own folder; move older ones there.
+            // Cleanup is skipped if that failed, so no unmoved image is lost.
+            match attachments::migrate_to_table_folders(&mut conn, &root) {
+                Ok(n) => {
+                    if n > 0 {
+                        log::info!("moved {n} image folder(s) into their table's folder");
+                    }
+                    match attachments::collect_garbage(&conn, &root, Duration::from_secs(600)) {
+                        Ok(0) => {}
+                        Ok(n) => log::info!("removed {n} unreferenced attachment folder(s)"),
+                        Err(e) => log::warn!("attachment cleanup failed: {e}"),
+                    }
+                }
+                Err(e) => log::warn!("moving images into table folders failed: {e}"),
+            }
+            // Each description is also a Markdown file in its table's folder.
+            match descriptions::reconcile(&mut conn, &root) {
+                Ok(r) if r == descriptions::Reconciled::default() => {}
+                Ok(r) => log::info!(
+                    "description files: {} read from disk, {} written, {} removed",
+                    r.imported, r.written, r.removed
+                ),
+                Err(e) => log::warn!("checking description files failed: {e}"),
             }
             app.manage(commands::AppDb { conn: Mutex::new(conn), root });
             Ok(())
@@ -76,7 +96,6 @@ pub fn run() {
             commands::paste_text,
             commands::attachments_root,
             commands::import_attachment,
-            commands::read_attachment,
             commands::open_attachment,
         ])
         .run(tauri::generate_context!())

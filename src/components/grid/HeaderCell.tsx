@@ -154,7 +154,7 @@ export function HeaderCell<T>({
                     if (k.kind === "file") {
                       // Text can't be turned into files, so existing values are lost.
                       s().requestConfirm({
-                        title: `Convert “${column.name}” to Attachment?`,
+                        title: `Convert “${column.name}” to Image?`,
                         description: "Existing values in this property will be cleared.",
                         confirmLabel: "Convert",
                         onConfirm: () => void s().changeColumnKind(column.id, "file"),

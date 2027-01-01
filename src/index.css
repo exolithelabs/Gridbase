@@ -133,3 +133,70 @@
     @apply select-text;
   }
 }
+
+/* Description editor (DescriptionPanel): formatted Markdown, as in Weave's notes. */
+@layer components {
+  .description-prose {
+    @apply min-h-full px-5 py-4 text-[15px] leading-7 outline-none select-text;
+    overflow-wrap: anywhere;
+  }
+  .description-prose > * + * {
+    margin-top: 0.75em;
+  }
+  .description-prose > :first-child {
+    margin-top: 0;
+  }
+  .description-prose h1 {
+    @apply mt-[1.1em] text-[1.7rem] leading-tight font-bold tracking-tight;
+  }
+  .description-prose h2 {
+    @apply mt-[1.3em] text-[1.35rem] leading-snug font-semibold;
+  }
+  .description-prose h3 {
+    @apply mt-[1.2em] text-[1.1rem] leading-snug font-semibold;
+  }
+  .description-prose strong {
+    @apply font-bold;
+  }
+  .description-prose s {
+    @apply text-muted-foreground;
+  }
+  .description-prose code {
+    @apply rounded bg-muted px-1 py-px font-mono text-[0.88em];
+  }
+  .description-prose pre {
+    @apply overflow-x-auto rounded-lg border bg-muted/50 px-4 py-3;
+  }
+  .description-prose pre code {
+    @apply bg-transparent p-0 text-[0.86rem];
+  }
+  .description-prose ul,
+  .description-prose ol {
+    @apply pl-6;
+  }
+  .description-prose ul {
+    @apply list-disc;
+  }
+  .description-prose ol {
+    @apply list-decimal;
+  }
+  .description-prose li + li {
+    margin-top: 0.2em;
+  }
+  .description-prose li > p {
+    margin: 0;
+  }
+  .description-prose li::marker {
+    @apply text-muted-foreground;
+  }
+  .description-prose blockquote {
+    @apply border-l-[3px] border-primary py-0.5 pl-3.5 text-muted-foreground;
+  }
+  .description-prose hr {
+    @apply my-6 border-0 border-t;
+  }
+  .description-prose p.is-editor-empty:first-child::before {
+    content: attr(data-placeholder);
+    @apply pointer-events-none float-left h-0 text-muted-foreground/60;
+  }
+}

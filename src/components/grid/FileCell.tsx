@@ -80,7 +80,7 @@ export function FileCellDisplay({ files }: { files: Attachment[] }) {
           type="button"
           tabIndex={-1}
           data-add-file
-          title="Add file"
+          title="Add image"
           className="ml-auto hidden size-5 shrink-0 items-center justify-center rounded border bg-background text-muted-foreground shadow-xs group-hover/cell:flex hover:text-foreground"
         >
           <Plus className="size-3" />

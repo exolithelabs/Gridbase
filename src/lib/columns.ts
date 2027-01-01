@@ -5,7 +5,7 @@ import {
   Link,
   List,
   NotebookText,
-  Paperclip,
+  Image,
   SquareCheck,
   Type,
   type LucideIcon,
@@ -30,7 +30,7 @@ export const KINDS: { kind: ColumnKind; label: string; tag: string; icon: Lucide
   { kind: "date", label: "Date", tag: "DATE", icon: Calendar },
   { kind: "checkbox", label: "Checkbox", tag: "BOOL", icon: SquareCheck },
   { kind: "url", label: "URL", tag: "URL", icon: Link },
-  { kind: "file", label: "Attachment", tag: "FILE", icon: Paperclip },
+  { kind: "file", label: "Image", tag: "IMAGE", icon: Image },
 ];
 
 export function kindMeta(kind: ColumnKind) {

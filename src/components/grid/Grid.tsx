@@ -149,12 +149,12 @@ export function Grid() {
           if (payload.type !== "drop") return s.setDropTarget(target);
           s.setDropTarget(null);
           if (target && payload.paths.length > 1) {
-            s.reportError("An attachment cell holds one file. Drop a single file.");
+            s.reportError("An image cell holds one image. Drop a single image.");
           } else if (target && payload.paths.length) {
             s.selectCell(target.row, target.col);
             void s.importFile(target.row, s.columns[target.col].id, payload.paths[0]);
           } else if (payload.paths.length) {
-            s.reportError("Drop a file onto a cell in an “Attachment” column to attach it.");
+            s.reportError("Drop an image onto a cell in an “Image” column to add it.");
           }
         })
         .then((fn) => (disposed ? fn() : (unlisten = fn)))

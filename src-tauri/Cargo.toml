@@ -1,6 +1,6 @@
 [package]
 name = "gridbase"
-version = "0.1.0"
+version = "0.2.0"
 description = "Notion-style tables on a spreadsheet grid, backed by SQLite"
 authors = ["Gridbase"]
 license = "Apache-2.0"

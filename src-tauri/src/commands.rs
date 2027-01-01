@@ -10,6 +10,7 @@ use std::sync::{Mutex, MutexGuard};
 use tauri::State;
 
 use crate::attachments;
+use crate::descriptions;
 use crate::db::{self, RowAnchor};
 use crate::error::{Error, Result};
 use crate::models::*;
@@ -35,6 +36,26 @@ impl AppDb {
             Err(e) => log::warn!("couldn't delete unused attachment files: {e}"),
         }
     }
+
+    /// Brings description files in step with a just-committed change. Like
+    /// `delete_dropped_files`, failures are only logged: the startup check
+    /// (`descriptions::reconcile`) repairs the files.
+    fn sync_descriptions<T>(&self, what: &str, result: Result<T>) {
+        if let Err(e) = result {
+            log::warn!("couldn't update description files ({what}): {e}");
+        }
+    }
+}
+
+/// The distinct rows and columns of a set of cells (files are only rewritten
+/// where their text changed, so syncing the whole rectangle is cheap).
+fn touched_cells(cells: impl Iterator<Item = (i64, i64)>) -> (Vec<i64>, Vec<i64>) {
+    let (mut rows, mut cols): (Vec<i64>, Vec<i64>) = cells.unzip();
+    rows.sort_unstable();
+    rows.dedup();
+    cols.sort_unstable();
+    cols.dedup();
+    (rows, cols)
 }
 
 #[tauri::command]
@@ -63,6 +84,11 @@ pub async fn delete_table(db: State<'_, AppDb>, table_id: i64) -> Result<()> {
     let files = attachments::file_columns(&conn, table_id, None)?;
     let dropped = attachments::ids_in_cells(&conn, table_id, &files, None)?;
     db::delete_table(&mut conn, table_id)?;
+    // The table's own folder goes as a whole; `dropped` covers legacy files.
+    if let Err(e) = attachments::delete_table_dir(&db.root, table_id) {
+        log::warn!("couldn't delete the table's image folder: {e}");
+    }
+    db.sync_descriptions("delete table", descriptions::remove_table(&db.root, table_id));
     db.delete_dropped_files(&conn, dropped);
     Ok(())
 }
@@ -100,6 +126,14 @@ pub async fn change_column_kind(db: State<'_, AppDb>, column_id: i64, kind: Colu
     };
     let out = db::change_column_kind(&mut conn, column_id, kind)?;
     db.delete_dropped_files(&conn, dropped);
+    if col.kind == ColumnKind::Description && kind != ColumnKind::Description {
+        db.sync_descriptions("convert column", descriptions::remove_column(&db.root, col.table_id, column_id));
+    } else if kind == ColumnKind::Description {
+        db.sync_descriptions(
+            "convert column",
+            descriptions::sync_cells(&conn, &db.root, col.table_id, None, Some(&[column_id])),
+        );
+    }
     Ok(out)
 }
 
@@ -119,6 +153,9 @@ pub async fn delete_column(db: State<'_, AppDb>, column_id: i64) -> Result<()> {
     };
     db::delete_column(&mut conn, column_id)?;
     db.delete_dropped_files(&conn, dropped);
+    if col.kind == ColumnKind::Description {
+        db.sync_descriptions("delete column", descriptions::remove_column(&db.root, col.table_id, column_id));
+    }
     Ok(())
 }
 
@@ -140,7 +177,10 @@ pub async fn create_row(db: State<'_, AppDb>, table_id: i64, anchor: Option<RowA
 
 #[tauri::command]
 pub async fn duplicate_row(db: State<'_, AppDb>, table_id: i64, row_id: i64) -> Result<Row> {
-    db::duplicate_row(&mut *db.conn()?, table_id, row_id)
+    let mut conn = db.conn()?;
+    let row = db::duplicate_row(&mut conn, table_id, row_id)?;
+    db.sync_descriptions("duplicate row", descriptions::sync_cells(&conn, &db.root, table_id, Some(&[row.id]), None));
+    Ok(row)
 }
 
 #[tauri::command]
@@ -150,6 +190,7 @@ pub async fn delete_rows(db: State<'_, AppDb>, table_id: i64, row_ids: Vec<i64>)
     let dropped = attachments::ids_in_cells(&conn, table_id, &files, Some(&row_ids))?;
     db::delete_rows(&mut conn, table_id, &row_ids)?;
     db.delete_dropped_files(&conn, dropped);
+    db.sync_descriptions("delete rows", descriptions::remove_rows(&db.root, table_id, &row_ids));
     Ok(())
 }
 
@@ -165,12 +206,18 @@ pub async fn update_cells(db: State<'_, AppDb>, table_id: i64, updates: Vec<Cell
     }
     db::update_cells(&mut conn, table_id, &updates)?;
     db.delete_dropped_files(&conn, dropped);
+    let (rows, cols) = touched_cells(updates.iter().map(|u| (u.row_id, u.column_id)));
+    db.sync_descriptions("edit", descriptions::sync_cells(&conn, &db.root, table_id, Some(&rows), Some(&cols)));
     Ok(())
 }
 
 #[tauri::command]
 pub async fn paste_text(db: State<'_, AppDb>, table_id: i64, updates: Vec<TextUpdate>) -> Result<Vec<Column>> {
-    db::paste_text(&mut *db.conn()?, table_id, &updates)
+    let mut conn = db.conn()?;
+    let columns = db::paste_text(&mut conn, table_id, &updates)?;
+    let (rows, cols) = touched_cells(updates.iter().map(|u| (u.row_id, u.column_id)));
+    db.sync_descriptions("paste", descriptions::sync_cells(&conn, &db.root, table_id, Some(&rows), Some(&cols)));
+    Ok(columns)
 }
 
 // ---------------------------------------------------------------- attachments
@@ -181,8 +228,8 @@ pub async fn attachments_root(db: State<'_, AppDb>) -> Result<String> {
     Ok(db.root.to_string_lossy().into_owned())
 }
 
-/// Copies a file into the attachments folder and makes it the cell's
-/// attachment, deleting the file it replaces (unless another cell uses it).
+/// Copies an image into the table's attachments folder and makes it the cell's
+/// attachment (other files are refused), deleting the file it replaces (unless another cell uses it).
 #[tauri::command]
 pub async fn import_attachment(
     db: State<'_, AppDb>,
@@ -194,7 +241,7 @@ pub async fn import_attachment(
     let root = db.root.clone();
     let source = PathBuf::from(path);
     // Copying and thumbnailing can take a while: do it without the DB lock.
-    let file = tauri::async_runtime::spawn_blocking(move || attachments::import(&root, &[source]))
+    let file = tauri::async_runtime::spawn_blocking(move || attachments::import(&root, table_id, &[source]))
         .await
         .map_err(|e| Error::msg(e.to_string()))??
         .pop()
@@ -206,18 +253,13 @@ pub async fn import_attachment(
             Ok(file)
         }
         Err(e) => {
-            // Don't leave the copy behind (folder ids are attachment ids).
-            db.delete_dropped_files(&conn, HashSet::from([file.id.clone()]));
+            // Don't leave the copy behind.
+            if let Some(key) = attachments::folder_key(&file) {
+                db.delete_dropped_files(&conn, HashSet::from([key.to_string()]));
+            }
             Err(e)
         }
     }
-}
-
-/// Raw bytes of an attachment (used to render PDFs in the webview).
-#[tauri::command]
-pub async fn read_attachment(db: State<'_, AppDb>, path: String) -> Result<tauri::ipc::Response> {
-    let file = attachments::resolve(&db.root, &path)?;
-    Ok(tauri::ipc::Response::new(std::fs::read(file)?))
 }
 
 /// Opens an attachment with the system's default app.

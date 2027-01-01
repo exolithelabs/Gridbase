@@ -1,15 +1,12 @@
-import { lazy, Suspense, useState, type RefObject } from "react";
-import { ExternalLink, LoaderCircle, Paperclip, Plus, Replace, Trash } from "lucide-react";
+import { useState, type RefObject } from "react";
+import { ExternalLink, ImagePlus, LoaderCircle, Plus, Replace, Trash } from "lucide-react";
 import { AttachmentThumb } from "@/components/grid/FileCell";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
-import { fileIcon, formatBytes, kindLabel, previewKind, useAssetUrl } from "@/lib/attachments";
+import { fileIcon, formatBytes, isViewableImage, kindLabel, useAssetUrl } from "@/lib/attachments";
 import type { Attachment } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useGrid, type PanelTarget } from "@/store/useGrid";
-
-// pdf.js is large; load it only when a PDF is opened.
-const PdfViewer = lazy(() => import("./PdfViewer"));
 
 function openExternally(file: Attachment) {
   api.openAttachment(file.path).catch((e) => useGrid.getState().reportError(e));
@@ -25,54 +22,29 @@ function Placeholder({ file, reason }: { file: Attachment; reason: string }) {
   );
 }
 
-/**
- * Media doesn't autoplay: the panel follows the selection, so moving through
- * rows would start every video along the way.
- */
+/** Shows the cell's image. Files added before cells took only images get a placeholder. */
 function Viewer({ file }: { file: Attachment }) {
-  const kind = previewKind(file);
-  // pdf.js reads PDFs over IPC itself; other kinds load through the asset protocol.
-  const media = kind === "image" || kind === "video" || kind === "audio";
-  const asset = useAssetUrl(media ? file.path : null);
+  const image = isViewableImage(file);
+  const asset = useAssetUrl(image ? file.path : null);
   const [broken, setBroken] = useState(false);
   const src = asset.src ?? undefined;
 
+  if (!image) return <Placeholder file={file} reason="This isn't an image. Open it externally, or replace it with an image." />;
   if (asset.failed || broken)
-    return <Placeholder file={file} reason="This file couldn't be loaded. It may be missing from the attachments folder." />;
-  if (media && !src) return <LoaderCircle className="size-6 animate-spin text-muted-foreground" />;
-  const onMediaError = () => setBroken(true);
-  switch (kind) {
-    case "image":
-      return (
-        <img
-          src={src}
-          alt={file.name}
-          draggable={false}
-          className="max-h-full max-w-full object-contain shadow-sm"
-          onError={onMediaError}
-        />
-      );
-    case "video":
-      return <video src={src} controls className="max-h-full max-w-full rounded-md bg-black" onError={onMediaError} />;
-    case "audio":
-      return (
-        <div className="flex w-full max-w-md flex-col items-center gap-4">
-          <Placeholder file={file} reason={kindLabel(file)} />
-          <audio src={src} controls className="w-full" onError={onMediaError} />
-        </div>
-      );
-    case "pdf":
-      return (
-        <Suspense fallback={<LoaderCircle className="size-6 animate-spin text-muted-foreground" />}>
-          <PdfViewer path={file.path} />
-        </Suspense>
-      );
-    default:
-      return <Placeholder file={file} reason="There's no preview for this kind of file." />;
-  }
+    return <Placeholder file={file} reason="This image couldn't be loaded. It may be missing from the attachments folder." />;
+  if (!src) return <LoaderCircle className="size-6 animate-spin text-muted-foreground" />;
+  return (
+    <img
+      src={src}
+      alt={file.name}
+      draggable={false}
+      className="max-h-full max-w-full object-contain shadow-sm"
+      onError={() => setBroken(true)}
+    />
+  );
 }
 
-/** Side panel body for an attachment cell: view, open, add, replace, remove. */
+/** Side panel body for an image cell: view, open, add, replace, remove. */
 export function AttachmentPanel({
   target,
   rowIndex,
@@ -131,7 +103,7 @@ export function AttachmentPanel({
                 <ExternalLink />
                 Open externally
               </Button>
-              {/* A cell now holds one file, so replacing swaps out all of them. */}
+              {/* A cell now holds one image, so replacing swaps out all of them. */}
               <Button variant="outline" size="sm" onClick={pick}>
                 <Replace />
                 {files.length > 1 ? "Replace all…" : "Replace…"}
@@ -166,13 +138,13 @@ export function AttachmentPanel({
         </>
       ) : (
         <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
-          <Paperclip className="size-10 text-muted-foreground/50" strokeWidth={1.25} />
-          <p className="text-sm text-muted-foreground">No file yet</p>
+          <ImagePlus className="size-10 text-muted-foreground/50" strokeWidth={1.25} />
+          <p className="text-sm text-muted-foreground">No image yet</p>
           <Button data-panel-focus variant="outline" size="sm" onClick={pick}>
             <Plus />
-            Add file…
+            Add image…
           </Button>
-          <p className="text-xs text-muted-foreground">or drag a file here from your file manager</p>
+          <p className="text-xs text-muted-foreground">or drag an image here from your file manager</p>
         </div>
       )}
       {isDropTarget && (

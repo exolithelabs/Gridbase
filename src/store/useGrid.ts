@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { open as openFileDialog } from "@tauri-apps/plugin-dialog";
 import { api } from "@/lib/api";
-import { setAttachmentsRoot } from "@/lib/attachments";
+import { IMAGE_EXTENSIONS, setAttachmentsRoot } from "@/lib/attachments";
 import { emptyValue, opensInPanel } from "@/lib/columns";
 import type {
   Attachment,
@@ -704,7 +704,7 @@ export const useGrid = create<GridState>((set, get) => {
       const tableId = get().activeTableId;
       const data = get().rowAt(row);
       if (tableId == null || !data) return;
-      const label = "Adding file…";
+      const label = "Adding image…";
       // Only show the overlay if copying takes a noticeable while.
       const slow = setTimeout(() => set({ busy: label }), 250);
       try {
@@ -724,7 +724,11 @@ export const useGrid = create<GridState>((set, get) => {
     async pickFile(row, columnId) {
       try {
         const replacing = get().attachmentsAt(get().rowAt(row)?.id ?? -1, columnId).length > 0;
-        const picked = await openFileDialog({ multiple: false, title: replacing ? "Replace file" : "Add file" });
+        const picked = await openFileDialog({
+          multiple: false,
+          title: replacing ? "Replace image" : "Add image",
+          filters: [{ name: "Images", extensions: IMAGE_EXTENSIONS }],
+        });
         if (!picked) return;
         await get().importFile(row, columnId, picked);
       } catch (e) {

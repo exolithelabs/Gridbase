@@ -60,9 +60,8 @@ export const api = {
     invoke<Column[]>("paste_text", { tableId, updates }),
 
   attachmentsRoot: () => invoke<string>("attachments_root"),
-  /** Copies a file into the attachments folder, replacing the cell's attachment. */
+  /** Copies an image into the attachments folder, replacing the cell's image (other files are refused). */
   importAttachment: (tableId: number, rowId: number, columnId: number, path: string) =>
     invoke<Attachment>("import_attachment", { tableId, rowId, columnId, path }),
-  readAttachment: (path: string) => invoke<ArrayBuffer>("read_attachment", { path }),
   openAttachment: (path: string) => invoke<void>("open_attachment", { path }),
 };
