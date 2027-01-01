@@ -1,6 +1,6 @@
 # Third-party notices
 
-Gridbase is licensed under Apache-2.0. The dependencies listed below are licensed separately. This inventory covers every package in `pnpm-lock.yaml` (250 npm packages) and `src-tauri/Cargo.lock` (532 crates), including build tools and packages for other platforms, plus components that no lockfile lists. License expressions are taken from package metadata. `THIRD_PARTY_LICENSES.txt` contains the license and notice files of every listed package and component. When a published package contains no license file, the text comes from the upstream source listed under [License texts not included in published packages](#license-texts-not-included-in-published-packages). Both files are bundled with every release build (`bundle.resources` in `src-tauri/tauri.conf.json`). Regenerate and re-audit them whenever dependencies or the Rust toolchain change.
+Gridbase is licensed under Apache-2.0. The dependencies listed below are licensed separately. This inventory covers every package in `pnpm-lock.yaml` (250 npm packages) and `src-tauri/Cargo.lock` (532 crates), including build tools and packages for other platforms, plus components that no lockfile lists, and the system libraries bundled in the Linux AppImage (see [Linux AppImage: bundled system libraries](#linux-appimage-bundled-system-libraries)). License expressions are taken from package metadata. `THIRD_PARTY_LICENSES.txt` contains the license and notice files of every listed package and component. When a published package contains no license file, the text comes from the upstream source listed under [License texts not included in published packages](#license-texts-not-included-in-published-packages). Both files are bundled with every release build (`bundle.resources` in `src-tauri/tauri.conf.json`). Regenerate and re-audit them whenever dependencies or the Rust toolchain change.
 
 The **In release builds** column shows where a package's code is distributed:
 
@@ -23,6 +23,7 @@ Release builds distribute 101 npm packages, in the frontend bundle, and 320 Rust
   - **Distributed:** only `option-ext` 0.2.0, unmodified, in all release binaries.
   - **Obligation:** MPL-2.0 section 3.2 requires telling recipients of the executable how to obtain the source of the covered files. That source is available at https://crates.io/crates/option-ext/0.2.0 and https://github.com/soc/option-ext, and its license text is in `THIRD_PARTY_LICENSES.txt`.
   - **Build-time only:** the other MPL-2.0 packages (`cssparser`, `cssparser-macros`, `dtoa-short`, `selectors`, `lightningcss*`) are not distributed.
+- **LGPL and GPL (Linux AppImage only).** The AppImage bundles unmodified Ubuntu libraries from 46 source packages whose bundled files are under the LGPL or offer it as a choice (including GTK, GLib, WebKitGTK, GStreamer, gnutls and libgcrypt), and jbigkit under the GPL (see the caveats). Their license texts are included, they stay replaceable shared libraries, and their complete source at the exact bundled versions is attached to every release (see [Linux AppImage: bundled system libraries](#linux-appimage-bundled-system-libraries)).
 - **Unicode-3.0.** The ICU4X crates are distributed. The license requires its notice in copies, and that notice is included.
 - **ring.** `ring` (Apache-2.0 AND ISC) contains code derived from BoringSSL. Its `LICENSE`, `LICENSE-BoringSSL` and `LICENSE-other-bits` files are included.
 - **SQLite.** SQLite 3.54.1 is in the public domain and carries no license obligation. Its notice is included for attribution.
@@ -31,9 +32,9 @@ Release builds distribute 101 npm packages, in the frontend bundle, and 320 Rust
 
 These need a decision or review before relying on this inventory for a release:
 
-1. **Linux AppImage system libraries are not inventoried.**
-   - The AppImage is built on the CI `ubuntu-22.04` runner. Tauri's AppImage bundler copies GTK, WebKitGTK, GLib and their dependencies into the image. Many of these are LGPL-2.1-or-later, and some may carry other terms.
-   - No lockfile lists them, and they could not be examined here because no AppImage was available. Inspect the `usr/lib` contents of a CI-built AppImage, then add their licenses and meet their source-availability obligations. LGPL-2.1 section 4 requires distributed library object code to be accompanied by its source, or by an offer of it.
+1. **Linux AppImage: GPL components.** The AppImage's system libraries are inventoried and their sources attached to each release (see [Linux AppImage: bundled system libraries](#linux-appimage-bundled-system-libraries)). Two bundled components are under the GPL rather than the LGPL:
+   - **jbigkit** (`libjbig.so.0`, GPL-2.0-or-later) is loaded by libtiff, which WebKitGTK uses for TIFF images. Whether bundling a GPL library with an Apache-2.0 application makes the combination subject to the GPL (Apache-2.0 is compatible with GPL-3.0, so that would mean GPL-3.0 for the AppImage as a whole) is a legal question for the maintainers or counsel. Options include accepting it, or finding a way to keep `libjbig` out of the AppImage so the user's system copy is used.
+   - **libdazzle** contributes only a GObject introspection typelib (GPL-3.0-or-later), a data file Gridbase never loads. linuxdeploy-plugin-gtk copies every installed typelib; none of the bundled typelibs is used by Gridbase, which is written in Rust.
    - **Other platforms:** on Windows, the NSIS installer uses Tauri's default WebView2 bootstrapper download and does not embed the WebView2 runtime. macOS uses the system WebKit.
 2. **objc2 crates and Apple SDKs (macOS releases).**
    - Eleven objc2-family crates are linked into macOS builds: `objc2`, `objc2-foundation`, `objc2-encode`, `objc2-exception-helper`, `objc2-core-foundation`, `objc2-app-kit`, `objc2-quartz-core`, `objc2-web-kit`, `objc2-osa-kit`, `block2` and `dispatch2`.
@@ -55,6 +56,127 @@ These need a decision or review before relying on this inventory for a release:
 | --- | --- | --- | --- | --- |
 | SQLite | 3.54.1 | blessing (public domain) | Linux, macOS, Windows | https://sqlite.org/copyright.html |
 | Rust standard library | 1.99.0 | MIT OR Apache-2.0 | Linux, macOS, Windows | https://github.com/rust-lang/rust |
+
+## Linux AppImage: bundled system libraries
+
+The Linux AppImage bundles the system libraries Gridbase needs at run time, so it runs on any distribution. They are copied from the Ubuntu 22.04 packages installed on the `ubuntu-22.04` CI runner that builds the release (Tauri's AppImage bundler, with linuxdeploy and its GTK plugin). Windows and macOS releases use the system's WebView and bundle none of these. This list was audited from the v0.2.0 AppImage: 250 bundled files from 129 binary packages, built from the 97 source packages below.
+
+**For each release**, the release workflow checks, on the runner that built the AppImage, that every bundled library is byte-for-byte the code of an installed Ubuntu package, and attaches two files to the GitHub release (`scripts/appimage-sources.py`):
+
+- `Gridbase_<version>_amd64.AppImage.packages.tsv`: every bundled file, with its Ubuntu binary package, exact version, source package and source version.
+- `Gridbase_<version>_amd64.AppImage.sources.tar`: the complete Ubuntu source packages (`.dsc`, original and Debian tarballs) of every bundled package at exactly those versions, the AppImage runtime's source, and each package's Debian copyright file.
+
+Versions below are upstream versions; the Ubuntu revision can change between releases as security updates land, and the release's `packages.tsv` records the exact one.
+
+**Licenses and notices.** The license column summarizes the terms of the libraries and data files that are bundled. The authoritative statement is each package's Debian copyright file: the AppImage contains those files under `usr/share/doc/<package>/copyright`, and `THIRD_PARTY_LICENSES.txt` contains the ones the AppImage lacks, plus the full texts of the standard licenses (GPL, LGPL, MPL-1.1, CC0 and others) that the copyright files refer to. Where a package offers a choice, Gridbase uses it under the LGPL or permissive option.
+
+**Source code.** Many of these libraries are under the LGPL, and a few under the GPL, which require the corresponding source to be available to recipients of the binaries. It is attached to every release, next to the AppImage, as `…AppImage.sources.tar`. The libraries are unmodified, and they are shared libraries inside the AppImage that users can replace: extract it with `./Gridbase_<version>_amd64.AppImage --appimage-extract`, swap a library in `squashfs-root/usr/lib`, and run `squashfs-root/AppRun`.
+
+**AppImage tooling.** The AppImage also contains:
+
+- The AppImage **type2 runtime** (https://github.com/AppImage/type2-runtime, MIT), the part of the file that mounts it, at the commit recorded in its version string (`fedfad5` in v0.2.0). It is statically linked with libfuse 3 (LGPL-2.1), squashfuse (BSD-2-Clause), zstd, zlib and musl (MIT). Its source at that commit is in the release's `sources.tar`.
+- linuxdeploy's `AppRun` launcher and the linuxdeploy-plugin-gtk hook script (https://github.com/linuxdeploy, MIT).
+- Caches generated while bundling (GTK input-method and gdk-pixbuf loader caches, the GIO module cache, compiled GSettings schemas).
+
+| Source package | Version | Binary packages | License of bundled files | Copyright file |
+| --- | --- | --- | --- | --- |
+| at-spi2-atk | 2.38.0 | libatk-bridge2.0-0 | LGPL-2.0-or-later | In the AppImage |
+| at-spi2-core | 2.44.0 | gir1.2-atspi-2.0, libatspi2.0-0 | LGPL-2.0-or-later | In the AppImage |
+| atk1.0 | 2.36.0 | gir1.2-atk-1.0, libatk1.0-0 | LGPL-2.0-or-later | In the AppImage |
+| avahi | 0.8 | libavahi-client3, libavahi-common3 | LGPL-2.1-or-later | In the AppImage |
+| ayatana-ido | 0.9.1 | gir1.2-ayatanaido3-0.4 | LGPL-2.1 OR LGPL-3.0 (typelib only) | THIRD_PARTY_LICENSES.txt |
+| brotli | 1.0.9 | libbrotli1 | MIT | In the AppImage |
+| bzip2 | 1.0.8 | libbz2-1.0 | bzip2-1.0.6 | THIRD_PARTY_LICENSES.txt |
+| cairo | 1.16.0 | libcairo-gobject2, libcairo2 | LGPL-2.1 OR MPL-1.1 | In the AppImage |
+| colord | 1.4.6 | libcolord2 | LGPL-2.1-or-later | In the AppImage |
+| cups | 2.4.1op1 | libcups2 | Apache-2.0 WITH GPL-2.0/LGPL-2.0 exception | In the AppImage |
+| dbus | 1.12.20 | libdbus-1-3 | AFL-2.1 OR GPL-2.0-or-later | THIRD_PARTY_LICENSES.txt |
+| dconf | 0.40.0 | dconf-gsettings-backend | LGPL-2.1-or-later | THIRD_PARTY_LICENSES.txt |
+| elfutils | 0.186 | libdw1, libelf1 | LGPL-3.0-or-later OR GPL-2.0-or-later | In the AppImage |
+| enchant-2 | 2.3.2 | libenchant-2-2 | LGPL-2.1-or-later | In the AppImage |
+| gcc-12 | 12.3.0 | libatomic1 | GPL-3.0-or-later WITH GCC-exception-3.1 (libatomic) | In the AppImage |
+| gdk-pixbuf | 2.42.8+dfsg | gir1.2-gdkpixbuf-2.0, libgdk-pixbuf-2.0-0 | LGPL-2.1-or-later | In the AppImage |
+| glib-networking | 2.72.0 | glib-networking | LGPL-2.1-or-later | THIRD_PARTY_LICENSES.txt |
+| glib2.0 | 2.72.4 | libglib2.0-0, libglib2.0-dev | LGPL-2.1-or-later | In the AppImage |
+| gnutls28 | 3.7.3 | libgnutls30 | LGPL-2.1-or-later | In the AppImage |
+| gobject-introspection | 1.72.0 | gir1.2-freedesktop, gir1.2-glib-2.0 | LGPL-2.0-or-later (typelibs only) | THIRD_PARTY_LICENSES.txt |
+| graphite2 | 1.3.14 | libgraphite2-3 | LGPL-2.1-or-later OR MPL-1.1 OR GPL-2.0-or-later | In the AppImage |
+| gsettings-desktop-schemas | 42.0 | gsettings-desktop-schemas | LGPL-2.1-or-later (schemas only) | THIRD_PARTY_LICENSES.txt |
+| gst-plugins-base1.0 | 1.20.1 | libgstreamer-gl1.0-0, libgstreamer-plugins-base1.0-0 | LGPL-2.0-or-later | In the AppImage |
+| gstreamer1.0 | 1.20.3 | libgstreamer1.0-0 | LGPL-2.0-or-later | In the AppImage |
+| gtk+3.0 | 3.24.33 | gir1.2-gtk-3.0, libgtk-3-0, libgtk-3-common | LGPL-2.0-or-later | In the AppImage |
+| harfbuzz | 2.7.4 | gir1.2-harfbuzz-0.0, libharfbuzz-icu0 | MIT | In the AppImage |
+| hyphen | 2.8.8 | libhyphen0 | LGPL-2.1-or-later OR MPL-1.1 OR GPL-2.0-or-later | In the AppImage |
+| icu | 70.1 | libicu70 | ICU (MIT-style) | In the AppImage |
+| jbigkit | 2.1 | libjbig0 | **GPL-2.0-or-later** (see caveats) | In the AppImage |
+| json-glib | 1.6.6 | gir1.2-json-1.0 | LGPL-2.1-or-later (typelib only) | THIRD_PARTY_LICENSES.txt |
+| keyutils | 1.6.1 | libkeyutils1 | LGPL-2.0-or-later | THIRD_PARTY_LICENSES.txt |
+| krb5 | 1.19.2 | libgssapi-krb5-2, libk5crypto3, libkrb5-3, libkrb5support0 | MIT (krb5) | In the AppImage |
+| lcms2 | 2.12~rc1 | liblcms2-2 | MIT | In the AppImage |
+| libayatana-appindicator | 0.5.90 | gir1.2-ayatanaappindicator3-0.1 | LGPL-2.1 OR LGPL-3.0 (typelib only) | THIRD_PARTY_LICENSES.txt |
+| libbsd | 0.11.5 | libbsd0 | BSD-3-Clause and other BSD-style | In the AppImage |
+| libcap2 | 2.44 | libcap2 | BSD-3-Clause OR GPL-2.0 | THIRD_PARTY_LICENSES.txt |
+| libdatrie | 0.2.13 | libdatrie1 | LGPL-2.1-or-later | In the AppImage |
+| libdazzle | 3.44.0 | gir1.2-dazzle-1.0 | GPL-3.0-or-later (typelib only; see caveats) | THIRD_PARTY_LICENSES.txt |
+| libdbusmenu | 16.04.1+18.10.20180917 | gir1.2-dbusmenu-glib-0.4 | LGPL-2.1 OR LGPL-3.0 (typelib only) | THIRD_PARTY_LICENSES.txt |
+| libdeflate | 1.10 | libdeflate0 | MIT | In the AppImage |
+| libepoxy | 1.5.10 | libepoxy0 | MIT | In the AppImage |
+| libevdev | 1.12.1+dfsg | libevdev2 | MIT | In the AppImage |
+| libffi | 3.4.2 | libffi8 | MIT | In the AppImage |
+| libgcrypt20 | 1.9.4 | libgcrypt20 | LGPL-2.1-or-later | In the AppImage |
+| libgudev | 237 | libgudev-1.0-0 | LGPL-2.0-or-later | In the AppImage |
+| libidn2 | 2.3.2 | libidn2-0 | LGPL-3.0-or-later OR GPL-2.0-or-later | In the AppImage |
+| libjpeg-turbo | 2.1.2 | libjpeg-turbo8 | IJG AND BSD-3-Clause AND Zlib | In the AppImage |
+| libmanette | 0.2.6 | libmanette-0.2-0 | LGPL-2.1-or-later | In the AppImage |
+| libmd | 1.0.4 | libmd0 | BSD-3-Clause and other BSD-style | In the AppImage |
+| libpng1.6 | 1.6.37 | libpng16-16 | libpng-2.0 | In the AppImage |
+| libproxy | 0.4.17 | libproxy1v5 | LGPL-2.1-or-later | In the AppImage |
+| libpsl | 0.21.0 | libpsl5 | MIT | In the AppImage |
+| librsvg | 2.52.5+dfsg | gir1.2-rsvg-2.0, librsvg2-2, librsvg2-common | LGPL-2.0-or-later | In the AppImage |
+| libseccomp | 2.5.3 | libseccomp2 | LGPL-2.1 | In the AppImage |
+| libsecret | 0.20.5 | gir1.2-secret-1, libsecret-1-0 | LGPL-2.1-or-later | In the AppImage |
+| libselinux | 3.3 | libselinux1 | Public domain | THIRD_PARTY_LICENSES.txt |
+| libsoup3 | 3.0.7 | gir1.2-soup-3.0, libsoup-3.0-0 | LGPL-2.0-or-later | In the AppImage |
+| libtasn1-6 | 4.18.0 | libtasn1-6 | LGPL-2.1-or-later | In the AppImage |
+| libthai | 0.1.29 | libthai0 | LGPL-2.1-or-later | In the AppImage |
+| libunistring | 1.0 | libunistring2 | LGPL-3.0-or-later OR GPL-2.0-or-later | In the AppImage |
+| libunwind | 1.3.2 | libunwind8 | MIT | In the AppImage |
+| libwebp | 1.2.2 | libwebp7, libwebpdemux2, libwebpmux3 | BSD-3-Clause | In the AppImage |
+| libwmf | 0.2.12 | libwmf-dev | LGPL-2.0-or-later (static loader archive) | THIRD_PARTY_LICENSES.txt |
+| libxau | 1.0.9 | libxau6 | MIT (X11) | In the AppImage |
+| libxcb | 1.14 | libxcb-randr0, libxcb-render0, libxcb-shm0 | MIT (X11) | In the AppImage |
+| libxcomposite | 0.4.5 | libxcomposite1 | MIT (X11) | In the AppImage |
+| libxcursor | 1.2.0 | libxcursor1 | MIT (X11) | In the AppImage |
+| libxdamage | 1.1.5 | libxdamage1 | MIT (X11) | In the AppImage |
+| libxdmcp | 1.1.3 | libxdmcp6 | MIT (X11) | In the AppImage |
+| libxext | 1.3.4 | libxext6 | MIT (X11) | In the AppImage |
+| libxfixes | 6.0.0 | libxfixes3 | MIT (X11) | In the AppImage |
+| libxi | 1.8 | libxi6 | MIT (X11) | In the AppImage |
+| libxinerama | 1.1.4 | libxinerama1 | MIT (X11) | In the AppImage |
+| libxkbcommon | 1.4.0 | libxkbcommon0 | MIT (X11) | In the AppImage |
+| libxml2 | 2.9.13+dfsg | libxml2 | MIT | In the AppImage |
+| libxrandr | 1.5.2 | libxrandr2 | MIT (X11) | In the AppImage |
+| libxrender | 0.9.10 | libxrender1 | MIT (X11) | In the AppImage |
+| libxslt | 1.1.34 | libxslt1.1 | MIT | In the AppImage |
+| libzstd | 1.4.8+dfsg | libzstd1 | BSD-3-Clause OR GPL-2.0 | In the AppImage |
+| lz4 | 1.9.3 | liblz4-1 | BSD-2-Clause | In the AppImage |
+| nettle | 3.7.3 | libhogweed6, libnettle8 | LGPL-3.0-or-later OR GPL-2.0-or-later | In the AppImage |
+| nghttp2 | 1.43.0 | libnghttp2-14 | MIT | In the AppImage |
+| orc | 0.4.32 | liborc-0.4-0 | BSD-2-Clause | In the AppImage |
+| p11-kit | 0.24.0 | libp11-kit0 | BSD-3-Clause | In the AppImage |
+| pango1.0 | 1.50.6+ds | gir1.2-pango-1.0, libpango-1.0-0, libpangocairo-1.0-0, libpangoft2-1.0-0 | LGPL-2.0-or-later | In the AppImage |
+| pcre2 | 10.39 | libpcre2-8-0 | BSD-3-Clause WITH PCRE2-exception | In the AppImage |
+| pcre3 | 8.39 | libpcre3 | BSD-3-Clause | THIRD_PARTY_LICENSES.txt |
+| pixman | 0.40.0 | libpixman-1-0 | MIT | In the AppImage |
+| policykit-1 | 0.105 | gir1.2-polkit-1.0 | LGPL-2.0-or-later (typelib only) | THIRD_PARTY_LICENSES.txt |
+| sqlite3 | 3.37.2 | libsqlite3-0 | Public domain | In the AppImage |
+| systemd | 249.11 | libsystemd0, libudev1 | LGPL-2.1-or-later | In the AppImage |
+| tiff | 4.3.0 | libtiff5 | libtiff | In the AppImage |
+| util-linux | 2.37.2 | libblkid1, libmount1 | LGPL-2.1-or-later | In the AppImage |
+| wayland | 1.20.0 | libwayland-cursor0, libwayland-egl1, libwayland-server0 | MIT | In the AppImage |
+| webkit2gtk | 2.50.4 | libjavascriptcoregtk-4.1-0, libwebkit2gtk-4.1-0 | LGPL-2.0-or-later AND BSD-2-Clause (and others, see copyright file) | In the AppImage |
+| woff2 | 1.0.2 | libwoff1 | MIT | In the AppImage |
+| xz-utils | 5.2.5 | liblzma5 | Public domain | THIRD_PARTY_LICENSES.txt |
 
 ## License texts not included in published packages
 

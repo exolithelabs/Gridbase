@@ -70,7 +70,11 @@ are ad-hoc signed and not Apple-notarized, so Gatekeeper may block them.
 To release, keep the app versions in `package.json`, `src-tauri/Cargo.toml`, and
 `src-tauri/tauri.conf.json` synchronized, then run the Build and release workflow
 or push a matching `v<version>` tag. The workflow creates a draft release; inspect
-all platform artifacts and `latest.json` before publishing it. The updater signing
+all platform artifacts and `latest.json` before publishing it. The Linux job also
+attaches `…AppImage.packages.tsv` and `…AppImage.sources.tar`: the Ubuntu system
+libraries bundled in the AppImage and their complete sources, which their LGPL
+licenses require to be available (`scripts/appimage-sources.py`). A release must
+not be published without them. The updater signing
 private key and password are stored as GitHub Actions secrets; keep an offline
 backup of the key, as changing it prevents existing installations from updating.
 

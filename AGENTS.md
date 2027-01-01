@@ -52,7 +52,7 @@ pnpm tauri build                             # release bundle
 
 ## Releases
 
-Keep the version the same in `package.json`, `src-tauri/Cargo.toml` and `src-tauri/tauri.conf.json`. The release workflow runs on a `v<version>` tag or manually and creates a **draft** release. Never publish it, rotate the updater key or touch the signing secrets unless the user asks.
+Keep the version the same in `package.json`, `src-tauri/Cargo.toml` and `src-tauri/tauri.conf.json`. The release workflow runs on a `v<version>` tag or manually and creates a **draft** release. The Linux job also attaches the AppImage's bundled Ubuntu libraries list and their sources (`scripts/appimage-sources.py`; see THIRD_PARTY_NOTICES.md, "Linux AppImage: bundled system libraries"); it fails rather than release without them. If the AppImage's bundled libraries change (Tauri or runner upgrades), update that notices section. Never publish it, rotate the updater key or touch the signing secrets unless the user asks.
 
 ## License
 

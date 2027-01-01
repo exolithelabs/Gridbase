@@ -49,3 +49,19 @@ jobs:
           releaseDraft: true
           prerelease: false
           args: ${{ matrix.args }}
+      # The AppImage bundles Ubuntu's GTK, WebKitGTK and other system libraries,
+      # many under the LGPL. On the same runner, record exactly which package
+      # versions went in and attach their sources to the release (see
+      # THIRD_PARTY_NOTICES.md, "Linux AppImage: bundled system libraries").
+      - name: Attach sources of the AppImage's bundled libraries
+        if: runner.os == 'Linux'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          sed -n 's/^deb /deb-src /p' /etc/apt/sources.list | sudo tee /etc/apt/sources.list.d/gridbase-src.list
+          test -s /etc/apt/sources.list.d/gridbase-src.list
+          sudo apt-get update
+          version=$(jq -r .version src-tauri/tauri.conf.json)
+          appimage=$(ls src-tauri/target/release/bundle/appimage/*.AppImage)
+          python3 scripts/appimage-sources.py "$appimage" appimage-sources
+          gh release upload "v$version" appimage-sources/* --clobber
