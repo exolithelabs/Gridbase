@@ -1,6 +1,6 @@
 # Third-party notices
 
-Gridbase is licensed under Apache-2.0. The dependencies listed below are licensed separately. This inventory covers every package in `pnpm-lock.yaml` (213 npm packages) and `src-tauri/Cargo.lock` (532 crates), including build tools and packages for other platforms, plus components that no lockfile lists. License expressions are taken from package metadata. `THIRD_PARTY_LICENSES.txt` contains the license and notice files of every listed package and component. When a published package contains no license file, the text comes from the upstream source listed under [License texts not included in published packages](#license-texts-not-included-in-published-packages). Both files are bundled with every release build (`bundle.resources` in `src-tauri/tauri.conf.json`). Regenerate and re-audit them whenever dependencies or the Rust toolchain change.
+Gridbase is licensed under Apache-2.0. The dependencies listed below are licensed separately. This inventory covers every package in `pnpm-lock.yaml` (250 npm packages) and `src-tauri/Cargo.lock` (532 crates), including build tools and packages for other platforms, plus components that no lockfile lists. License expressions are taken from package metadata. `THIRD_PARTY_LICENSES.txt` contains the license and notice files of every listed package and component. When a published package contains no license file, the text comes from the upstream source listed under [License texts not included in published packages](#license-texts-not-included-in-published-packages). Both files are bundled with every release build (`bundle.resources` in `src-tauri/tauri.conf.json`). Regenerate and re-audit them whenever dependencies or the Rust toolchain change.
 
 The **In release builds** column shows where a package's code is distributed:
 
@@ -11,7 +11,7 @@ The **In release builds** column shows where a package's code is distributed:
 
 ## Summary of license obligations
 
-Release builds distribute 65 npm packages, in the frontend bundle, and 320 Rust crates, compiled into the binary: 275 on Linux, 211 on Windows, and 217 on each macOS architecture. They also distribute SQLite and the Rust standard library (see [Components not listed in lockfiles](#components-not-listed-in-lockfiles)). Gridbase does not modify any third-party source.
+Release builds distribute 101 npm packages, in the frontend bundle, and 320 Rust crates, compiled into the binary: 275 on Linux, 211 on Windows, and 217 on each macOS architecture. They also distribute SQLite and the Rust standard library (see [Components not listed in lockfiles](#components-not-listed-in-lockfiles)). Gridbase does not modify any third-party source.
 
 - **Permissive licenses: notice and license text.** This covers MIT, ISC, BSD-3-Clause, Zlib, 0BSD, Unicode-3.0, and the MIT-0/CC0 and Unlicense options. Each requires the copyright notice and license text to accompany copies. Bundling both notice files with every release meets this.
 - **Apache-2.0:**
@@ -45,7 +45,7 @@ These need a decision or review before relying on this inventory for a release:
 4. **Sources that are not the exact publishing commit:**
    - **`react-remove-scroll-bar` 2.3.8 (distributed):** its publishing commit is not in the public repository. The `LICENSE` file used was added upstream on 2025-05-21, after the 2024-12-15 release. It is consistent with the declared MIT license.
    - **`winapi-*-pc-windows-gnu` 0.4.0 (not distributed):** these crates record no commit. Their texts come from winapi-rs tag 0.3.9.
-   - **npm packages using release tags:** `@tauri-apps/cli-*`, `@napi-rs/canvas-*`, `@rolldown/binding-*` and `@tailwindcss/oxide-wasm32-wasi` record no commit. Their texts come from their release tags.
+   - **npm packages using release tags:** `@tauri-apps/cli-*`, `@rolldown/binding-*` and `@tailwindcss/oxide-wasm32-wasi` record no commit. Their texts come from their release tags.
    - **Platform builds not installed here:** many npm platform builds are not installed on this machine. Their license files were read from the published packages through jsDelivr, with file hashes checked. Where a platform build has none, the files from its linux-x64 sibling's upstream release are used.
 5. **Version-specific components.** The Rust standard library entry reflects the 1.99.0 toolchain used for this audit. CI builds with the current stable toolchain. The license (MIT OR Apache-2.0) has not changed between versions, but the version number should be updated when this inventory is regenerated.
 
@@ -62,9 +62,6 @@ These packages publish no license file in their npm package or crate archive, or
 
 | Package | Version | Ecosystem | License files used | Upstream source (pinned) | Notes |
 | --- | --- | --- | --- | --- | --- |
-| @napi-rs/canvas-* (9 platform builds) | 1.2.1 | npm | LICENSE | https://github.com/Brooooooklyn/canvas/tree/v1.2.1 | Same upstream files as the linux-x64 builds above. Not installed on this machine; not in release builds. |
-| @napi-rs/canvas-linux-x64-gnu | 1.2.1 | npm | LICENSE | https://github.com/Brooooooklyn/canvas/tree/v1.2.1 | Not in release builds. |
-| @napi-rs/canvas-linux-x64-musl | 1.2.1 | npm | LICENSE | https://github.com/Brooooooklyn/canvas/tree/v1.2.1 | Not in release builds. |
 | @rolldown/binding-* (13 platform builds) | 1.3.4 | npm | LICENSE | https://github.com/rolldown/rolldown/tree/v1.3.4 | Same upstream files as the linux-x64 builds above. Not installed on this machine; not in release builds. |
 | @rolldown/binding-linux-x64-gnu | 1.3.4 | npm | LICENSE | https://github.com/rolldown/rolldown/tree/v1.3.4 | Not in release builds. |
 | @rolldown/binding-linux-x64-musl | 1.3.4 | npm | LICENSE | https://github.com/rolldown/rolldown/tree/v1.3.4 | Not in release builds. |
@@ -143,7 +140,6 @@ These packages publish no license file in their npm package or crate archive, or
 | @typescript/typescript-win32-x64 | 7.0.2 | Apache-2.0 | No | https://www.typescriptlang.org/ |
 | class-variance-authority | 0.7.1 | Apache-2.0 | Yes (frontend) | https://github.com/joe-bell/cva#readme |
 | detect-libc | 2.1.2 | Apache-2.0 | No | https://github.com/lovell/detect-libc#readme |
-| pdfjs-dist | 6.5.438 | Apache-2.0 | Yes (frontend) | https://mozilla.github.io/pdf.js/ |
 | typescript | 7.0.2 | Apache-2.0 | No | https://www.typescriptlang.org/ |
 | @tauri-apps/api | 2.13.0 | Apache-2.0 OR MIT | Yes (frontend) | https://github.com/tauri-apps/tauri#readme |
 | @tauri-apps/cli | 2.13.0 | Apache-2.0 OR MIT | No | https://github.com/tauri-apps/tauri#readme |
@@ -171,18 +167,6 @@ These packages publish no license file in their npm package or crate archive, or
 | @jridgewell/resolve-uri | 3.1.3 | MIT | No | https://github.com/jridgewell/resolve-uri#readme |
 | @jridgewell/sourcemap-codec | 1.6.0 | MIT | No | https://github.com/jridgewell/sourcemaps/tree/main/packages/sourcemap-codec |
 | @jridgewell/trace-mapping | 0.3.31 | MIT | No | https://github.com/jridgewell/sourcemaps/tree/main/packages/trace-mapping |
-| @napi-rs/canvas | 1.2.1 | MIT | No | https://github.com/Brooooooklyn/canvas#readme |
-| @napi-rs/canvas-android-arm64 | 1.2.1 | MIT | No | https://github.com/Brooooooklyn/canvas#readme |
-| @napi-rs/canvas-darwin-arm64 | 1.2.1 | MIT | No | https://github.com/Brooooooklyn/canvas#readme |
-| @napi-rs/canvas-darwin-x64 | 1.2.1 | MIT | No | https://github.com/Brooooooklyn/canvas#readme |
-| @napi-rs/canvas-linux-arm-gnueabihf | 1.2.1 | MIT | No | https://github.com/Brooooooklyn/canvas#readme |
-| @napi-rs/canvas-linux-arm64-gnu | 1.2.1 | MIT | No | https://github.com/Brooooooklyn/canvas#readme |
-| @napi-rs/canvas-linux-arm64-musl | 1.2.1 | MIT | No | https://github.com/Brooooooklyn/canvas#readme |
-| @napi-rs/canvas-linux-riscv64-gnu | 1.2.1 | MIT | No | https://github.com/Brooooooklyn/canvas#readme |
-| @napi-rs/canvas-linux-x64-gnu | 1.2.1 | MIT | No | https://github.com/Brooooooklyn/canvas#readme |
-| @napi-rs/canvas-linux-x64-musl | 1.2.1 | MIT | No | https://github.com/Brooooooklyn/canvas#readme |
-| @napi-rs/canvas-win32-arm64-msvc | 1.2.1 | MIT | No | https://github.com/Brooooooklyn/canvas#readme |
-| @napi-rs/canvas-win32-x64-msvc | 1.2.1 | MIT | No | https://github.com/Brooooooklyn/canvas#readme |
 | @oxc-project/types | 0.160.0 | MIT | No | https://oxc.rs |
 | @radix-ui/number | 1.1.3 | MIT | Yes (frontend) | https://radix-ui.com/primitives |
 | @radix-ui/primitive | 1.2.0 | MIT | Yes (frontend) | https://radix-ui.com/primitives |
@@ -280,9 +264,39 @@ These packages publish no license file in their npm package or crate archive, or
 | @tanstack/react-virtual | 3.14.28 | MIT | Yes (frontend) | https://tanstack.com/virtual |
 | @tanstack/table-core | 8.21.3 | MIT | Yes (frontend) | https://tanstack.com/table |
 | @tanstack/virtual-core | 3.19.13 | MIT | Yes (frontend) | https://tanstack.com/virtual |
+| @tiptap/core | 3.35.4 | MIT | Yes (frontend) | https://tiptap.dev |
+| @tiptap/extension-blockquote | 3.35.4 | MIT | Yes (frontend) | https://tiptap.dev |
+| @tiptap/extension-bold | 3.35.4 | MIT | Yes (frontend) | https://tiptap.dev |
+| @tiptap/extension-bubble-menu | 3.35.4 | MIT | No | https://tiptap.dev |
+| @tiptap/extension-bullet-list | 3.35.4 | MIT | No | https://tiptap.dev |
+| @tiptap/extension-code | 3.35.4 | MIT | Yes (frontend) | https://tiptap.dev |
+| @tiptap/extension-code-block | 3.35.4 | MIT | Yes (frontend) | https://tiptap.dev |
+| @tiptap/extension-document | 3.35.4 | MIT | Yes (frontend) | https://tiptap.dev |
+| @tiptap/extension-dropcursor | 3.35.4 | MIT | No | https://tiptap.dev |
+| @tiptap/extension-floating-menu | 3.35.4 | MIT | No | https://tiptap.dev |
+| @tiptap/extension-gapcursor | 3.35.4 | MIT | No | https://tiptap.dev |
+| @tiptap/extension-hard-break | 3.35.4 | MIT | Yes (frontend) | https://tiptap.dev |
+| @tiptap/extension-heading | 3.35.4 | MIT | Yes (frontend) | https://tiptap.dev |
+| @tiptap/extension-horizontal-rule | 3.35.4 | MIT | Yes (frontend) | https://tiptap.dev |
+| @tiptap/extension-italic | 3.35.4 | MIT | Yes (frontend) | https://tiptap.dev |
+| @tiptap/extension-link | 3.35.4 | MIT | Yes (frontend) | https://tiptap.dev |
+| @tiptap/extension-list | 3.35.4 | MIT | Yes (frontend) | https://tiptap.dev |
+| @tiptap/extension-list-item | 3.35.4 | MIT | No | https://tiptap.dev |
+| @tiptap/extension-list-keymap | 3.35.4 | MIT | No | https://tiptap.dev |
+| @tiptap/extension-ordered-list | 3.35.4 | MIT | No | https://tiptap.dev |
+| @tiptap/extension-paragraph | 3.35.4 | MIT | Yes (frontend) | https://tiptap.dev |
+| @tiptap/extension-strike | 3.35.4 | MIT | Yes (frontend) | https://tiptap.dev |
+| @tiptap/extension-text | 3.35.4 | MIT | Yes (frontend) | https://tiptap.dev |
+| @tiptap/extension-underline | 3.35.4 | MIT | Yes (frontend) | https://tiptap.dev |
+| @tiptap/extensions | 3.35.4 | MIT | Yes (frontend) | https://tiptap.dev |
+| @tiptap/markdown | 3.35.4 | MIT | Yes (frontend) | https://tiptap.dev |
+| @tiptap/pm | 3.35.4 | MIT | No | https://tiptap.dev |
+| @tiptap/react | 3.35.4 | MIT | Yes (frontend) | https://tiptap.dev |
+| @tiptap/starter-kit | 3.35.4 | MIT | Yes (frontend) | https://tiptap.dev |
 | @types/node | 26.6.11 | MIT | No | https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/node |
 | @types/react | 19.3.3 | MIT | No | https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react |
 | @types/react-dom | 19.3.0 | MIT | No | https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react-dom |
+| @types/use-sync-external-store | 0.0.6 | MIT | No | https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/use-sync-external-store |
 | @vitejs/plugin-react | 6.3.0 | MIT | No | https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#readme |
 | aria-hidden | 1.2.6 | MIT | Yes (frontend) | https://github.com/theKashey/aria-hidden#readme |
 | clsx | 2.1.1 | MIT | Yes (frontend) | https://github.com/lukeed/clsx#readme |
@@ -290,15 +304,32 @@ These packages publish no license file in their npm package or crate archive, or
 | csstype | 3.2.4 | MIT | No | https://github.com/frenic/csstype#readme |
 | detect-node-es | 1.1.0 | MIT | No | https://github.com/thekashey/detect-node |
 | enhanced-resolve | 5.27.0 | MIT | No | https://github.com/webpack/enhanced-resolve#readme |
+| fast-equals | 5.4.8 | MIT | Yes (frontend) | https://github.com/planttheidea/fast-equals#readme |
 | fdir | 6.5.0 | MIT | No | https://github.com/thecodrr/fdir#readme |
 | fsevents | 2.3.3 | MIT | No | https://github.com/fsevents/fsevents |
 | get-nonce | 1.0.1 | MIT | Yes (frontend) | https://github.com/theKashey/get-nonce |
 | jiti | 2.7.0 | MIT | No | https://github.com/unjs/jiti#readme |
+| linkifyjs | 4.4.0 | MIT | Yes (frontend) | https://linkify.js.org |
 | magic-string | 1.4.5 | MIT | No | https://github.com/Rich-Harris/magic-string#readme |
+| marked | 17.0.6 | MIT | Yes (frontend) | https://marked.js.org |
 | nanoid | 3.3.20 | MIT | No | https://github.com/ai/nanoid#readme |
 | napi-windows-process-start-time | 0.1.0 | MIT | No | https://github.com/sapphi-red/napi-windows-process-start-time#readme |
+| orderedmap | 2.1.1 | MIT | Yes (frontend) | https://github.com/marijnh/orderedmap#readme |
 | picomatch | 4.0.7 | MIT | No | https://github.com/micromatch/picomatch |
 | postcss | 8.5.34 | MIT | No | https://postcss.org/ |
+| prosemirror-changeset | 2.5.1 | MIT | No | https://code.haverbeke.berlin/prosemirror/prosemirror-changeset |
+| prosemirror-commands | 1.7.3 | MIT | Yes (frontend) | https://code.haverbeke.berlin/prosemirror/prosemirror-commands |
+| prosemirror-dropcursor | 1.8.4 | MIT | Yes (frontend) | https://code.haverbeke.berlin/prosemirror/prosemirror-dropcursor |
+| prosemirror-gapcursor | 1.4.1 | MIT | Yes (frontend) | https://github.com/prosemirror/prosemirror-gapcursor#readme |
+| prosemirror-history | 1.5.3 | MIT | Yes (frontend) | https://code.haverbeke.berlin/prosemirror/prosemirror-history |
+| prosemirror-inputrules | 1.7.0 | MIT | No | https://code.haverbeke.berlin/prosemirror/prosemirror-inputrules |
+| prosemirror-keymap | 1.2.3 | MIT | Yes (frontend) | https://github.com/prosemirror/prosemirror-keymap#readme |
+| prosemirror-model | 1.26.0 | MIT | Yes (frontend) | https://code.haverbeke.berlin/prosemirror/prosemirror-model |
+| prosemirror-schema-list | 1.6.1 | MIT | Yes (frontend) | https://code.haverbeke.berlin/prosemirror/prosemirror-schema-list |
+| prosemirror-state | 1.4.4 | MIT | Yes (frontend) | https://github.com/prosemirror/prosemirror-state#readme |
+| prosemirror-tables | 1.8.5 | MIT | No | https://github.com/ProseMirror/prosemirror-tables#readme |
+| prosemirror-transform | 1.14.0 | MIT | Yes (frontend) | https://code.haverbeke.berlin/prosemirror/prosemirror-transform |
+| prosemirror-view | 1.46.0 | MIT | Yes (frontend) | https://code.haverbeke.berlin/prosemirror/prosemirror-view |
 | radix-ui | 1.8.1 | MIT | No | https://radix-ui.com/primitives |
 | react | 19.3.1 | MIT | Yes (frontend) | https://react.dev/ |
 | react-dom | 19.3.1 | MIT | Yes (frontend) | https://react.dev/ |
@@ -306,6 +337,7 @@ These packages publish no license file in their npm package or crate archive, or
 | react-remove-scroll-bar | 2.3.8 | MIT | Yes (frontend) | https://github.com/theKashey/react-remove-scroll-bar#readme |
 | react-style-singleton | 2.2.3 | MIT | Yes (frontend) | https://github.com/theKashey/react-style-singleton#readme |
 | rolldown | 1.3.4 | MIT | No | https://rolldown.rs/ |
+| rope-sequence | 1.3.4 | MIT | Yes (frontend) | https://github.com/marijnh/rope-sequence#readme |
 | scheduler | 0.28.0 | MIT | Yes (frontend) | https://react.dev/ |
 | tailwind-merge | 3.7.1 | MIT | Yes (frontend) | https://github.com/dcastil/tailwind-merge |
 | tailwindcss | 4.3.5 | MIT | Yes (frontend) | https://tailwindcss.com |
@@ -315,7 +347,9 @@ These packages publish no license file in their npm package or crate archive, or
 | undici-types | 8.9.0 | MIT | No | https://undici.nodejs.org |
 | use-callback-ref | 1.3.3 | MIT | Yes (frontend) | https://github.com/theKashey/use-callback-ref#readme |
 | use-sidecar | 1.1.3 | MIT | Yes (frontend) | https://github.com/theKashey/use-sidecar |
+| use-sync-external-store | 1.7.0 | MIT | Yes (frontend) | https://github.com/react/react#readme |
 | vite | 8.4.0 | MIT | No | https://vite.dev |
+| w3c-keyname | 2.2.8 | MIT | Yes (frontend) | https://github.com/marijnh/w3c-keyname#readme |
 | zustand | 5.1.0 | MIT | Yes (frontend) | https://github.com/pmndrs/zustand |
 | @tauri-apps/plugin-dialog | 2.8.4 | MIT OR Apache-2.0 | Yes (frontend) | https://github.com/tauri-apps/plugins-workspace#readme |
 | @tauri-apps/plugin-opener | 2.7.3 | MIT OR Apache-2.0 | Yes (frontend) | https://github.com/tauri-apps/plugins-workspace#readme |
