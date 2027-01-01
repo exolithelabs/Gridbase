@@ -72,7 +72,8 @@ backup of the key, as changing it prevents existing installations from updating.
 Gridbase is licensed under the [Apache License 2.0](LICENSE). Third-party
 components have their own licenses; see [Third-party notices](THIRD_PARTY_NOTICES.md)
 and [collected license texts](THIRD_PARTY_LICENSES.txt). The inventory includes
-build-time and platform-specific packages; not every package ships on every OS.
-Some upstream packages provide only an SPDX license identifier in their published
-source package: consult the linked upstream source for its complete license and
-notices. Review the inventory and applicable notices for each release.
+build-time and platform-specific packages, and marks which ones each release build
+distributes. Where a published package contains no license file, the text was taken
+from its upstream source, and the notices list each source. The notices also list
+open items, such as the system libraries bundled in the Linux AppImage. Review the
+inventory and applicable notices for each release.
